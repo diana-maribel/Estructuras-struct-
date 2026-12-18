@@ -1,0 +1,202 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{azulUNA}{HTML}{123D59}
+\definecolor{verdeUNA}{HTML}{087F82}
+\definecolor{fondoCodigo}{HTML}{F1F5F7}
+\setbeamercolor{structure}{fg=verdeUNA}
+\setbeamercolor{palette primary}{bg=azulUNA,fg=white}
+\setbeamercolor{palette secondary}{bg=verdeUNA,fg=white}
+\setbeamercolor{palette tertiary}{bg=azulUNA,fg=white}
+\setbeamercolor{frametitle}{bg=azulUNA,fg=white}
+\setbeamercolor{block title}{bg=verdeUNA,fg=white}
+\setbeamercolor{block body}{bg=fondoCodigo,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\lstset{language=C++,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{azulUNA}\bfseries,commentstyle=\color{verdeUNA},
+  stringstyle=\color{brown},backgroundcolor=\color{fondoCodigo},
+  frame=single,rulecolor=\color{verdeUNA!25},breaklines=true,
+  showstringspaces=false,columns=fullflexible,keepspaces=true,
+  tabsize=4,numbers=none,aboveskip=4pt,belowskip=4pt}
+\newcommand{\fuente}[1]{\par\vfill{\scriptsize\color{gray} Fuente: #1}}
+\author[Apaza Condori]{APAZA CONDORI DIANA MARIBEL\\Código: 257074}
+\institute[UNA Puno]{Universidad Nacional del Altiplano -- Puno\\Escuela Profesional de Ingeniería Estadística e Informática\\Asignatura: Estructura de Datos \\ Docente: Fred Torres Cruz}
+\date{2026-II}
+\title{Tema 2: Estructuras (struct)}
+\subtitle{Gestión de registros académicos}
+\begin{document}
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+\begin{frame}{Marco teórico | Conceptos y definición}
+\begin{block}{Estructura (struct)}
+Tipo de dato definido por el programador que agrupa campos o miembros bajo un nombre; los campos pueden ser de tipos diferentes.
+\end{block}
+\begin{columns}[T]
+\column{.48\textwidth}
+\textbf{Tipos simples y arreglos}
+\begin{itemize}
+\item Un tipo simple guarda un valor.
+\item Un arreglo guarda varios valores del mismo tipo.
+\item Los arreglos paralelos vinculan datos solo por índice.
+\end{itemize}
+\column{.48\textwidth}
+\textbf{Registros completos}
+\begin{itemize}
+\item La definición describe el tipo; al declarar una variable se reserva memoria.
+\item Cada variable tiene sus propios campos.
+\item Acceso: \texttt{variable.campo}; cierre con punto y coma.
+\end{itemize}
+\end{columns}
+\fuente{Torres Cruz (2026-II), \textit{Estructuras}, p. 1, figura 1.}
+\end{frame}
+
+\begin{frame}{Marco teórico | Copia, memoria y funciones}
+\begin{columns}[T]
+\column{.48\textwidth}
+\textbf{Asignación y representación}
+\begin{itemize}
+\item El operador \texttt{=} copia todos los campos.
+\item Sin definir una comparación, se comparan campo a campo.
+\item La alineación puede introducir relleno (\textit{padding}); \texttt{sizeof} mide el tamaño real, dependiente del sistema.
+\end{itemize}
+\column{.48\textwidth}
+\textbf{Paso a funciones}
+\begin{itemize}
+\item Por valor: recibe una copia.
+\item Por referencia (\texttt{\&}): modifica el original.
+\item Por referencia constante (\texttt{const \&}): lee sin copiar ni modificar.
+\item Una función también puede retornar una estructura.
+\end{itemize}
+\end{columns}
+\fuente{Torres Cruz (2026-II), pp. 1--3, ejemplos 2--5.}
+\end{frame}
+
+\begin{frame}{Marco teórico | Arreglos y extensiones}
+\begin{block}{Arreglo de estructuras}
+Cada elemento es un registro (fila) y cada campo es una columna. Ejemplo: \texttt{g[i].nota}. Permite calcular promedios y buscar registros.
+\end{block}
+\begin{itemize}
+\item Anidadas: una estructura puede contener otra; acceso con puntos sucesivos.
+\item Punteros: operador flecha \texttt{p->campo}; memoria dinámica con \texttt{new} y \texttt{delete}.
+\item Autorreferenciadas: puntero a su propio tipo; base de listas, pilas, colas y árboles.
+\item Métodos y constructores: agrupan operaciones e inicialización; en \texttt{struct} los miembros son públicos por defecto.
+\item \texttt{vector} permite crecer dinámicamente; aquí usaremos un arreglo fijo.
+\end{itemize}
+\fuente{Torres Cruz (2026-II), pp. 3--7, ejemplos 6--13.}
+\end{frame}
+
+\begin{frame}[fragile]{Aplicación | Diseño del registro académico}
+\begin{columns}[T]
+\column{.49\textwidth}
+\begin{lstlisting}
+struct Estudiante {
+    int codigo;
+    string nombre;
+    double notas[3];
+    double promedio;
+};
+\end{lstlisting}
+
+\small Cada registro contiene código, nombre, tres notas y promedio.
+\column{.48\textwidth}
+\textbf{Funciones del sistema}
+\begin{itemize}
+\item Registrar estudiantes con código único y notas de 0 a 20.
+\item Calcular promedio de tres notas.
+\item Mostrar todos los registros.
+\item Consultar por código.
+\end{itemize}
+\end{columns}
+\begin{block}{Organización}
+\texttt{Estudiante grupo[CAPACIDAD];} representa una tabla de hasta 50 registros; \texttt{n} indica cuántos están ocupados.
+\end{block}
+\fuente{Adaptación de los ejemplos 1, 6 y 7, Torres Cruz (2026-II), pp. 1 y 4.}
+\end{frame}
+
+\begin{frame}[fragile]{Código 1 | Promedio, visualización y búsqueda}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+void calcularPromedio(Estudiante &e) {
+    e.promedio = (e.notas[0] + e.notas[1] + e.notas[2]) / 3.0;
+}
+// 3. Referencia constante: leer sin copiar ni modificar el registro.
+void mostrar(const Estudiante &e) {
+    cout << e.codigo << " | " << e.nombre << " | Notas: ";
+    for (int i = 0; i < 3; i++) cout << e.notas[i] << " ";
+    cout << "| Promedio: " << e.promedio << '\n';
+}
+// 4. Busqueda lineal por el campo codigo; -1 indica que no existe.
+int buscar(const Estudiante g[], int n, int codigo) {
+    for (int i = 0; i < n; i++) {
+        if (g[i].codigo == codigo) return i;
+    }
+    return -1;
+}
+\end{lstlisting}
+
+\small \texttt{calcularPromedio} modifica el original; \texttt{mostrar} solo lo lee; \texttt{buscar} compara el campo código y devuelve su índice o $-1$.
+\fuente{Adaptación de los ejemplos 4, 6 y 7, pp. 3--4.}
+\end{frame}
+
+\begin{frame}[fragile]{Código 2 | Registro y flujo del menú}
+\begin{columns}[T]
+\column{.49\textwidth}
+\textbf{Fragmento de registrar()}
+\begin{lstlisting}
+calcularPromedio(e);
+g[n] = e;
+n++;
+cout << "Estudiante registrado correctamente.\n";
+\end{lstlisting}
+
+\small Tras validar capacidad, código, nombre y notas, se copia el registro completo. \texttt{n} se recibe por referencia.
+\column{.48\textwidth}
+\textbf{Flujo de main()}
+\begin{enumerate}
+\item Inicializar dos estudiantes y calcular sus promedios.
+\item Mostrar menú dentro de \texttt{do-while}.
+\item 1: registrar; 2: recorrer y mostrar; 3: buscar y mostrar.
+\item 0: finalizar la ejecución.
+\end{enumerate}
+\end{columns}
+\begin{block}{Control de datos}
+Si el código ya existe, las notas son inválidas o el arreglo está lleno, no se agrega un registro.
+\end{block}
+\fuente{Programa propio basado en asignación, arreglos y funciones de la lectura.}
+\end{frame}
+
+\begin{frame}[fragile]{Ejecución y conclusiones}
+\begin{columns}[T]
+\column{.48\textwidth}
+\textbf{Demostración}
+\begin{enumerate}
+\item Opción 1: código 103, Ana Condori, notas 14, 16 y 18.
+\item Opción 2: aparecen tres registros.
+\item Opción 3: consultar 103; promedio 16.00.
+\item Consultar 999: no encontrado.
+\end{enumerate}
+\begin{lstlisting}
+103 | Ana Condori | Notas: 14.00
+16.00 18.00 | Promedio: 16.00
+\end{lstlisting}
+
+\column{.48\textwidth}
+\textbf{Conclusiones}
+\begin{itemize}
+\item \texttt{struct} mantiene juntos los datos de un estudiante.
+\item Las referencias permiten actualizar o leer sin copias innecesarias.
+\item La búsqueda lineal funciona sin ordenar el grupo.
+\item Límite: 50 registros en memoria; no se guardan al cerrar.
+\end{itemize}
+\end{columns}
+\fuente{Torres Cruz, F. (2026-II). \textit{Estructuras}. FINESI, UNA Puno, 7 pp.; ejemplos e01, e04, e06 y e07 del ZIP. Salida propia (ajustada al ancho).}
+\end{frame}
+
+\end{document}
